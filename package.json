@@ -1,0 +1,42 @@
+{
+  "name": "git-line-visualizer",
+  "version": "1.0.0",
+  "description": "Visualize line-count changes of configurable file types across a git branch history in the browser — zero dependencies.",
+  "bin": {
+    "gitline": "bin/index.js"
+  },
+  "scripts": {
+    "analyze": "node bin/index.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "public"
+  ],
+  "keywords": [
+    "git",
+    "lines",
+    "loc",
+    "visualizer",
+    "echarts"
+  ],
+  "license": "MIT",
+  "author": "Donghwa Lee <moralmk@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moralmk/git-line-visualizer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/moralmk/git-line-visualizer/issues"
+  },
+  "homepage": "https://github.com/moralmk/git-line-visualizer#readme",
+  "engines": {
+    "node": ">=16"
+  },
+  "gitline": {
+    "dir": "src",
+    "branch": "master",
+    "ext": "js,scss",
+    "port": 4711
+  }
+}

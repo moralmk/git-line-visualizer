@@ -1,0 +1,171 @@
+// Color palette assigned to extensions in order.
+const PALETTE = [
+  "#f7c948",
+  "#56b6c2",
+  "#c678dd",
+  "#98c379",
+  "#e06c75",
+  "#61afef",
+  "#d19a66",
+  "#56cc8a",
+];
+
+const chart = echarts.init(document.getElementById("chart"), "dark");
+let dataset = [];
+let extensions = [];
+
+function colorFor(i) {
+  return PALETTE[i % PALETTE.length];
+}
+
+function escapeHtml(s) {
+  return String(s).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[c],
+  );
+}
+
+function renderDetail(d) {
+  const detail = document.getElementById("detail");
+  if (!d) {
+    detail.innerHTML =
+      '<p class="empty">Click a commit point on the chart to see its details.</p>';
+    return;
+  }
+  const date = new Date(d.date);
+  const dateStr = isNaN(date) ? d.date : date.toLocaleString();
+  const counts = extensions
+    .map((ext, i) => {
+      const n = (d.lines && d.lines[ext]) || 0;
+      return `<div class="c" style="color:${colorFor(i)}">${n.toLocaleString()}<span class="lbl">${ext.toUpperCase()}</span></div>`;
+    })
+    .join("");
+  detail.innerHTML = `
+        <div class="field">
+          <div class="label">Commit hash</div>
+          <div class="value mono">${d.hash}</div>
+        </div>
+        <div class="field">
+          <div class="label">Message</div>
+          <div class="value">${escapeHtml(d.message)}</div>
+        </div>
+        <div class="field">
+          <div class="label">Author</div>
+          <div class="value author">
+            <img class="avatar" src="${avatarUrl(d.gravatar, 64)}" width="32" height="32" alt="" />
+            <div>
+              <div>${escapeHtml(d.author)}</div>
+              <div class="email">${escapeHtml(d.email || "")}</div>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <div class="label">Date</div>
+          <div class="value">${dateStr}</div>
+        </div>
+        <div class="field">
+          <div class="label">Line count</div>
+          <div class="counts">${counts}</div>
+        </div>`;
+}
+
+function shortDate(iso) {
+  return iso ? String(iso).slice(0, 10) : "";
+}
+
+function avatarUrl(hash, size) {
+  return `https://www.gravatar.com/avatar/${hash || ""}?d=identicon&s=${size}`;
+}
+
+function buildOption() {
+  const x = dataset.map((d) => shortDate(d.date));
+  const series = extensions.map((ext, i) => ({
+    name: ext.toUpperCase(),
+    type: "line",
+    data: dataset.map((d) => (d.lines && d.lines[ext]) || 0),
+    showSymbol: true,
+    symbolSize: 6,
+    smooth: false,
+    lineStyle: { color: colorFor(i) },
+    itemStyle: { color: colorFor(i) },
+  }));
+
+  return {
+    backgroundColor: "transparent",
+    tooltip: {
+      trigger: "axis",
+      formatter: (params) => {
+        const idx = params[0].dataIndex;
+        const d = dataset[idx];
+        const date = new Date(d.date);
+        const dateStr = isNaN(date) ? d.date : date.toLocaleDateString();
+        const rows = extensions
+          .map((ext, i) => {
+            const n = (d.lines && d.lines[ext]) || 0;
+            return `<span class="dot" style="background:${colorFor(i)}"></span>${ext.toUpperCase()}: <b>${n.toLocaleString()}</b>`;
+          })
+          .join("<br/>");
+        return `
+              <div style="font-family:monospace">${d.shortHash}</div>
+              <div style="max-width:260px;white-space:normal;margin:4px 0">${escapeHtml(d.message)}</div>
+              <div style="color:#9aa0b4;font-size:11px;display:flex;align-items:center;gap:6px">
+                <img src="${avatarUrl(d.gravatar, 24)}" width="16" height="16" style="border-radius:50%" alt="" />
+                ${escapeHtml(d.author)} · ${dateStr}
+              </div>
+              <div style="margin-top:4px">${rows}</div>`;
+      },
+    },
+    legend: {
+      data: extensions.map((e) => e.toUpperCase()),
+      top: 8,
+      textStyle: { color: "#e0e0e0" },
+    },
+    grid: { left: 60, right: 30, top: 50, bottom: 80 },
+    xAxis: {
+      type: "category",
+      data: x,
+      axisLabel: { color: "#9aa0b4", hideOverlap: true },
+      axisLine: { lineStyle: { color: "#3a3d52" } },
+    },
+    yAxis: {
+      type: "value",
+      name: "lines",
+      nameTextStyle: { color: "#9aa0b4" },
+      axisLabel: { color: "#9aa0b4" },
+      splitLine: { lineStyle: { color: "#2a2d40" } },
+    },
+    dataZoom: [
+      { type: "inside", start: 0, end: 100 },
+      { type: "slider", start: 0, end: 100, bottom: 20, height: 22 },
+    ],
+    series,
+  };
+}
+
+chart.on("click", (params) => {
+  if (params.dataIndex != null) renderDetail(dataset[params.dataIndex]);
+});
+window.addEventListener("resize", () => chart.resize());
+
+fetch("/data")
+  .then((r) => r.json())
+  .then((payload) => {
+    dataset = payload.data || [];
+    const m = payload.meta || {};
+    extensions = m.extensions || [];
+    document.getElementById("meta").textContent =
+      `branch: ${m.branch}  ·  dir: ${m.dir}/  ·  ext: ${extensions.join(", ")}  ·  commits: ${m.commits}`;
+    chart.setOption(buildOption());
+    if (dataset.length) renderDetail(dataset[dataset.length - 1]);
+  })
+  .catch((err) => {
+    document.getElementById("detail").innerHTML =
+      `<p class="empty">Failed to load data: ${escapeHtml(err.message)}</p>`;
+  });
