@@ -4,6 +4,15 @@
   --border: #3a3d52;
   --text: #e0e0e0;
   --muted: #9aa0b4;
+  --split: #2a2d40;
+}
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --panel: #f5f6fa;
+  --border: #d4d7e0;
+  --text: #1e2030;
+  --muted: #6b7080;
+  --split: #e6e8ef;
 }
 * {
   box-sizing: border-box;
@@ -33,6 +42,39 @@ header h1 {
 header .meta {
   font-size: 13px;
   color: var(--muted);
+}
+.theme-toggle {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.theme-toggle:hover {
+  background: var(--panel);
+  border-color: var(--muted);
+}
+.theme-toggle .icon-sun {
+  display: inline-block;
+}
+.theme-toggle .icon-moon {
+  display: none;
+}
+:root[data-theme="light"] .theme-toggle .icon-sun {
+  display: none;
+}
+:root[data-theme="light"] .theme-toggle .icon-moon {
+  display: inline-block;
 }
 main {
   flex: 1;
@@ -74,6 +116,34 @@ main {
 .field .value.mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+.field .value.hash {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.copy-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 2px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
+}
+.copy-btn:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+.copy-btn.copied {
+  color: #56cc8a;
+  border-color: #56cc8a;
+}
 .field .value.author {
   display: flex;
   align-items: center;
@@ -104,6 +174,21 @@ main {
   color: var(--muted);
   display: block;
   font-weight: 400;
+}
+.counts .c .delta {
+  font-size: 11px;
+  font-weight: 600;
+  display: block;
+  margin-top: 2px;
+}
+.delta.up {
+  color: #56cc8a;
+}
+.delta.down {
+  color: #e06c75;
+}
+.delta.zero {
+  color: var(--muted);
 }
 .empty {
   color: var(--muted);
