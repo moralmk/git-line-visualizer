@@ -74,6 +74,34 @@ main {
 .field .value.mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+.field .value.hash {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.copy-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 2px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
+}
+.copy-btn:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+.copy-btn.copied {
+  color: #56cc8a;
+  border-color: #56cc8a;
+}
 .field .value.author {
   display: flex;
   align-items: center;
