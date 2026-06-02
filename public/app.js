@@ -25,7 +25,8 @@ let selectedIndex = -1;
 function selectCommit(idx) {
   if (idx < 0 || idx >= dataset.length) return;
   selectedIndex = idx;
-  renderDetail(dataset[idx]);
+  const prev = idx > 0 ? dataset[idx - 1] : null;
+  renderDetail(dataset[idx], prev);
   chart.dispatchAction({ type: "showTip", seriesIndex: 0, dataIndex: idx });
 }
 
@@ -57,7 +58,19 @@ function escapeHtml(s) {
   );
 }
 
-function renderDetail(d) {
+function fmtDelta(n) {
+  if (n === 0) return "±0";
+  const sign = n > 0 ? "+" : "−";
+  return `${sign}${Math.abs(n).toLocaleString()}`;
+}
+
+function deltaClass(n) {
+  if (n > 0) return "up";
+  if (n < 0) return "down";
+  return "zero";
+}
+
+function renderDetail(d, prev) {
   const detail = document.getElementById("detail");
   if (!d) {
     detail.innerHTML =
@@ -69,7 +82,13 @@ function renderDetail(d) {
   const counts = extensions
     .map((ext, i) => {
       const n = (d.lines && d.lines[ext]) || 0;
-      return `<div class="c" style="color:${colorFor(i)}">${n.toLocaleString()}<span class="lbl">${ext.toUpperCase()}</span></div>`;
+      let deltaHtml = "";
+      if (prev) {
+        const p = (prev.lines && prev.lines[ext]) || 0;
+        const dt = n - p;
+        deltaHtml = `<span class="delta ${deltaClass(dt)}">${fmtDelta(dt)}</span>`;
+      }
+      return `<div class="c" style="color:${colorFor(i)}">${n.toLocaleString()}<span class="lbl">${ext.toUpperCase()}</span>${deltaHtml}</div>`;
     })
     .join("");
   detail.innerHTML = `
