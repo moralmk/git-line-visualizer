@@ -5,6 +5,8 @@
   --text: #e0e0e0;
   --muted: #9aa0b4;
   --split: #2a2d40;
+  --band-a: rgba(255, 255, 255, 0);
+  --band-b: rgba(255, 255, 255, 0.04);
 }
 :root[data-theme="light"] {
   --bg: #ffffff;
@@ -13,6 +15,8 @@
   --text: #1e2030;
   --muted: #6b7080;
   --split: #e6e8ef;
+  --band-a: rgba(0, 0, 0, 0);
+  --band-b: rgba(0, 0, 0, 0.035);
 }
 * {
   box-sizing: border-box;
@@ -43,8 +47,7 @@ header .meta {
   font-size: 13px;
   color: var(--muted);
 }
-.theme-toggle {
-  margin-left: auto;
+.icon-btn {
   background: transparent;
   border: 1px solid var(--border);
   color: var(--text);
@@ -60,9 +63,17 @@ header .meta {
     border-color 0.15s,
     color 0.15s;
 }
-.theme-toggle:hover {
+.icon-btn:hover {
   background: var(--panel);
   border-color: var(--muted);
+}
+.bands-toggle {
+  margin-left: auto;
+  color: var(--muted);
+}
+.bands-toggle[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--panel);
 }
 .theme-toggle .icon-sun {
   display: inline-block;
