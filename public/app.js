@@ -10,9 +10,26 @@ const PALETTE = [
   "#56cc8a",
 ];
 
-const chart = echarts.init(document.getElementById("chart"), "dark");
+const THEME_STORAGE_KEY = "glv-theme";
+const initialTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark";
+document.documentElement.setAttribute("data-theme", initialTheme);
+
+let chart = echarts.init(
+  document.getElementById("chart"),
+  initialTheme === "dark" ? "dark" : null,
+);
 let dataset = [];
 let extensions = [];
+
+function themeVars() {
+  const cs = getComputedStyle(document.documentElement);
+  return {
+    text: cs.getPropertyValue("--text").trim(),
+    muted: cs.getPropertyValue("--muted").trim(),
+    border: cs.getPropertyValue("--border").trim(),
+    split: cs.getPropertyValue("--split").trim(),
+  };
+}
 
 function colorFor(i) {
   return PALETTE[i % PALETTE.length];
@@ -93,6 +110,7 @@ function avatarUrl(hash, size) {
 }
 
 function buildOption() {
+  const t = themeVars();
   const x = dataset.map((d) => shortDate(d.date));
   const series = extensions.map((ext, i) => ({
     name: ext.toUpperCase(),
@@ -123,7 +141,7 @@ function buildOption() {
         return `
               <div style="font-family:monospace">${d.shortHash}</div>
               <div style="max-width:260px;white-space:normal;margin:4px 0">${escapeHtml(d.message)}</div>
-              <div style="color:#9aa0b4;font-size:11px;display:flex;align-items:center;gap:6px">
+              <div style="color:var(--muted);font-size:11px;display:flex;align-items:center;gap:6px">
                 <img src="${avatarUrl(d.gravatar, 24)}" width="16" height="16" style="border-radius:50%" alt="" />
                 ${escapeHtml(d.author)} · ${dateStr}
               </div>
@@ -133,21 +151,21 @@ function buildOption() {
     legend: {
       data: extensions.map((e) => e.toUpperCase()),
       top: 8,
-      textStyle: { color: "#e0e0e0" },
+      textStyle: { color: t.text },
     },
     grid: { left: 60, right: 30, top: 50, bottom: 80 },
     xAxis: {
       type: "category",
       data: x,
-      axisLabel: { color: "#9aa0b4", hideOverlap: true },
-      axisLine: { lineStyle: { color: "#3a3d52" } },
+      axisLabel: { color: t.muted, hideOverlap: true },
+      axisLine: { lineStyle: { color: t.border } },
     },
     yAxis: {
       type: "value",
       name: "lines",
-      nameTextStyle: { color: "#9aa0b4" },
-      axisLabel: { color: "#9aa0b4" },
-      splitLine: { lineStyle: { color: "#2a2d40" } },
+      nameTextStyle: { color: t.muted },
+      axisLabel: { color: t.muted },
+      splitLine: { lineStyle: { color: t.split } },
     },
     dataZoom: [
       { type: "inside", start: 0, end: 100 },
@@ -157,8 +175,26 @@ function buildOption() {
   };
 }
 
-chart.on("click", (params) => {
+function handleChartClick(params) {
   if (params.dataIndex != null) renderDetail(dataset[params.dataIndex]);
+}
+chart.on("click", handleChartClick);
+
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  localStorage.setItem(THEME_STORAGE_KEY, t);
+  chart.dispose();
+  chart = echarts.init(
+    document.getElementById("chart"),
+    t === "dark" ? "dark" : null,
+  );
+  chart.on("click", handleChartClick);
+  if (dataset.length) chart.setOption(buildOption());
+}
+
+document.getElementById("theme-toggle").addEventListener("click", () => {
+  const current = document.documentElement.getAttribute("data-theme");
+  setTheme(current === "dark" ? "light" : "dark");
 });
 
 document.getElementById("detail").addEventListener("click", (e) => {
