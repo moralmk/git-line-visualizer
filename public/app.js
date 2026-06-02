@@ -20,6 +20,14 @@ let chart = echarts.init(
 );
 let dataset = [];
 let extensions = [];
+let selectedIndex = -1;
+
+function selectCommit(idx) {
+  if (idx < 0 || idx >= dataset.length) return;
+  selectedIndex = idx;
+  renderDetail(dataset[idx]);
+  chart.dispatchAction({ type: "showTip", seriesIndex: 0, dataIndex: idx });
+}
 
 function themeVars() {
   const cs = getComputedStyle(document.documentElement);
@@ -175,10 +183,28 @@ function buildOption() {
   };
 }
 
-function handleChartClick(params) {
-  if (params.dataIndex != null) renderDetail(dataset[params.dataIndex]);
+function handleChartClick(e) {
+  if (!dataset.length) return;
+  const point = [e.offsetX, e.offsetY];
+  if (!chart.containPixel("grid", point)) return;
+  const xVal = chart.convertFromPixel({ seriesIndex: 0 }, point)[0];
+  if (xVal == null || Number.isNaN(xVal)) return;
+  const idx = Math.max(0, Math.min(dataset.length - 1, Math.round(xVal)));
+  selectCommit(idx);
 }
-chart.on("click", handleChartClick);
+chart.getZr().on("click", handleChartClick);
+
+window.addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea" || e.target.isContentEditable) return;
+  if (!dataset.length) return;
+  e.preventDefault();
+  const base = selectedIndex < 0 ? dataset.length : selectedIndex;
+  const next = e.key === "ArrowLeft" ? base - 1 : base + 1;
+  if (next < 0 || next >= dataset.length) return;
+  selectCommit(next);
+});
 
 function setTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
@@ -188,7 +214,7 @@ function setTheme(t) {
     document.getElementById("chart"),
     t === "dark" ? "dark" : null,
   );
-  chart.on("click", handleChartClick);
+  chart.getZr().on("click", handleChartClick);
   if (dataset.length) chart.setOption(buildOption());
 }
 
@@ -217,7 +243,7 @@ fetch("/data")
     document.getElementById("meta").textContent =
       `branch: ${m.branch}  ·  dir: ${m.dir}/  ·  ext: ${extensions.join(", ")}  ·  commits: ${m.commits}`;
     chart.setOption(buildOption());
-    if (dataset.length) renderDetail(dataset[dataset.length - 1]);
+    if (dataset.length) selectCommit(dataset.length - 1);
   })
   .catch((err) => {
     document.getElementById("detail").innerHTML =
