@@ -11,8 +11,10 @@ const PALETTE = [
 ];
 
 const THEME_STORAGE_KEY = "glv-theme";
+const BANDS_STORAGE_KEY = "glv-bands";
 const initialTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark";
 document.documentElement.setAttribute("data-theme", initialTheme);
+let bandsEnabled = localStorage.getItem(BANDS_STORAGE_KEY) !== "off";
 
 let chart = echarts.init(
   document.getElementById("chart"),
@@ -37,7 +39,26 @@ function themeVars() {
     muted: cs.getPropertyValue("--muted").trim(),
     border: cs.getPropertyValue("--border").trim(),
     split: cs.getPropertyValue("--split").trim(),
+    bandA: cs.getPropertyValue("--band-a").trim(),
+    bandB: cs.getPropertyValue("--band-b").trim(),
   };
+}
+
+function getMonthBands(ds) {
+  if (!ds.length) return [];
+  const bands = [];
+  let startIdx = 0;
+  let current = (ds[0].date || "").slice(0, 7);
+  for (let i = 1; i < ds.length; i++) {
+    const m = (ds[i].date || "").slice(0, 7);
+    if (m !== current) {
+      bands.push({ start: startIdx, end: i - 1, month: current });
+      startIdx = i;
+      current = m;
+    }
+  }
+  bands.push({ start: startIdx, end: ds.length - 1, month: current });
+  return bands;
 }
 
 function colorFor(i) {
@@ -150,6 +171,28 @@ function buildOption() {
     itemStyle: { color: colorFor(i) },
   }));
 
+  const bands = bandsEnabled ? getMonthBands(dataset) : [];
+  if (bands.length) {
+    series.push({
+      name: "__month_bands__",
+      type: "line",
+      data: [],
+      silent: true,
+      tooltip: { show: false },
+      markArea: {
+        silent: true,
+        itemStyle: { borderWidth: 0 },
+        data: bands.map((b, j) => [
+          {
+            xAxis: b.start,
+            itemStyle: { color: j % 2 === 0 ? t.bandA : t.bandB },
+          },
+          { xAxis: b.end },
+        ]),
+      },
+    });
+  }
+
   return {
     backgroundColor: "transparent",
     tooltip: {
@@ -240,6 +283,15 @@ function setTheme(t) {
 document.getElementById("theme-toggle").addEventListener("click", () => {
   const current = document.documentElement.getAttribute("data-theme");
   setTheme(current === "dark" ? "light" : "dark");
+});
+
+const bandsBtn = document.getElementById("bands-toggle");
+bandsBtn.setAttribute("aria-pressed", String(bandsEnabled));
+bandsBtn.addEventListener("click", () => {
+  bandsEnabled = !bandsEnabled;
+  localStorage.setItem(BANDS_STORAGE_KEY, bandsEnabled ? "on" : "off");
+  bandsBtn.setAttribute("aria-pressed", String(bandsEnabled));
+  if (dataset.length) chart.setOption(buildOption(), { replaceMerge: ["series"] });
 });
 
 document.getElementById("detail").addEventListener("click", (e) => {
