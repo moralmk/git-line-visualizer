@@ -1,6 +1,6 @@
 {
   "name": "git-line-visualizer",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Visualize line-count changes of configurable file types across a git branch history in the browser — zero dependencies.",
   "bin": {
     "gitline": "bin/index.js"

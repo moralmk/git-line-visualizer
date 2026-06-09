@@ -79,6 +79,10 @@ npx gitline --dir packages/web/src --port 5050
 
 The chart shows one line series per configured extension. Use zoom/scroll to
 navigate, and click a commit point to see its full hash, message, author, date,
-and per-extension line counts in the side panel.
+and per-extension line counts (with the delta vs. the previous commit) in the
+side panel. Navigate between commits with the left/right arrow keys, copy the
+full hash from the detail panel, switch between dark and light themes, and
+toggle alternating month background bands — all from the header. Theme and
+month-shading preferences are persisted to `localStorage`.
 
 > Add `.gitline-cache.json` to your `.gitignore`.
