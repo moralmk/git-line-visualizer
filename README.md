@@ -4,9 +4,9 @@
 [![npm downloads](https://img.shields.io/npm/dm/git-line-visualizer.svg)](https://www.npmjs.com/package/git-line-visualizer)
 [![license](https://img.shields.io/npm/l/git-line-visualizer.svg)](LICENSE)
 
-A zero-dependency dev tool that analyzes a git branch history and visualizes how
-the line counts of selected file types (e.g. `*.js`, `*.scss`) change over time,
-rendered as an interactive browser chart.
+A dev tool that analyzes a git branch history and visualizes how the line counts
+of selected file types (e.g. `*.js`, `*.scss`) change over time, rendered as an
+interactive browser chart. Requires Node.js 20 or newer.
 
 ## Install
 
@@ -33,12 +33,16 @@ Your default browser opens automatically with the time-series chart.
 
 ## Options
 
-| Option            | Default   | Description                     |
-| ----------------- | --------- | ------------------------------- |
-| `--dir <path>`    | `src`     | Directory to analyze            |
-| `--branch <name>` | `master`  | Branch to analyze               |
-| `--ext <list>`    | `js,scss` | Comma-separated file extensions |
-| `--port <number>` | `4711`    | Local server port               |
+| Option            | Default              | Description                     |
+| ----------------- | -------------------- | ------------------------------- |
+| `--dir <path>`    | `src`                | Directory to analyze            |
+| `--branch <name>` | detected (see below) | Branch to analyze               |
+| `--ext <list>`    | `js,scss`            | Comma-separated file extensions |
+| `--port <number>` | `4711`               | Local server port               |
+
+When `--branch` is omitted, the branch is detected from the repository: the
+remote's default branch (`origin/HEAD`), else a local `main` or `master`, else
+whatever is currently checked out.
 
 You can also configure these via the `gitline` field in the target project's
 `package.json` (CLI arguments take precedence):
@@ -47,7 +51,6 @@ You can also configure these via the `gitline` field in the target project's
 {
   "gitline": {
     "dir": "src",
-    "branch": "master",
     "ext": "js,scss",
     "port": 4711
   }
@@ -68,14 +71,17 @@ npx gitline --dir packages/web/src --port 5050
 
 1. Load the `.gitline-cache.json` cache.
 2. List commits via `git log <branch>`.
-3. Analyze only newly-seen commits (incremental). Line counts are cached per blob
-   SHA, so files unchanged between commits are counted only once. The cache
-   accumulates across branches — switching from `master` to `develop` (and back)
-   only analyzes commits not seen before. Changing the extension set invalidates
-   the cache and triggers a full re-analysis.
+3. Analyze only newly-seen commits (incremental). Each batch of commits is read
+   through a single `git cat-file --batch` call rather than one git process per
+   file, and line counts are cached per blob SHA, so files unchanged between
+   commits are counted only once. The cache accumulates across branches —
+   switching from `main` to `develop` (and back) only analyzes commits not seen
+   before. Changing the extension set recomputes per-commit totals, but the blob
+   cache survives, so only files never seen before are read again.
 4. Update the cache.
 5. Start a local http server and open the browser.
-6. Render the per-extension line-count chart with ECharts (loaded from CDN).
+6. Render the per-extension line-count chart with ECharts, served from the
+   installed package so the chart works with no internet access.
 
 The chart shows one line series per configured extension. Use zoom/scroll to
 navigate, and click a commit point to see its full hash, message, author, date,

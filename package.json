@@ -1,12 +1,15 @@
 {
   "name": "git-line-visualizer",
-  "version": "1.2.0",
-  "description": "Visualize line-count changes of configurable file types across a git branch history in the browser — zero dependencies.",
+  "version": "1.3.0",
+  "description": "Visualize line-count changes of configurable file types across a git branch history in the browser.",
   "bin": {
     "gitline": "bin/index.js"
   },
   "scripts": {
-    "analyze": "node bin/index.js"
+    "analyze": "node bin/index.js",
+    "test": "node --test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "files": [
     "bin",
@@ -31,11 +34,16 @@
   },
   "homepage": "https://github.com/moralmk/git-line-visualizer#readme",
   "engines": {
-    "node": ">=16"
+    "node": ">=20"
+  },
+  "dependencies": {
+    "echarts": "^6.1.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2"
   },
   "gitline": {
     "dir": "src",
-    "branch": "master",
     "ext": "js,scss",
     "port": 4711
   }

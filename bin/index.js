@@ -9,7 +9,8 @@ const cacheStore = require('../lib/cache');
 const analyzer = require('../lib/analyzer');
 const server = require('../lib/server');
 
-const DEFAULTS = { dir: 'src', branch: 'master', port: 4711, ext: 'js,scss' };
+// `branch` has no static default — it is detected from the repository.
+const DEFAULTS = { dir: 'src', port: 4711, ext: 'js,scss' };
 
 /** Parse `--key value` and `--key=value` CLI flags. */
 function parseArgs(argv) {
@@ -76,7 +77,7 @@ Usage:
 
 Options:
   --dir <path>      Directory to analyze (default: src)
-  --branch <name>   Branch to analyze (default: master)
+  --branch <name>   Branch to analyze (default: the repository's default branch)
   --ext <list>      Comma-separated file extensions (default: js,scss)
   --port <number>   Local server port (default: 4711)
   --help            Show this help
@@ -101,18 +102,25 @@ async function main() {
     console.error(`Error: the current directory is not a git repository (${cwd})`);
     process.exit(1);
   }
-  if (!git.branchExists(cfg.branch, cwd)) {
-    console.error(`Error: branch '${cfg.branch}' was not found.`);
-    process.exit(1);
+  if (cfg.branch) {
+    if (!git.branchExists(cfg.branch, cwd)) {
+      console.error(`Error: branch '${cfg.branch}' was not found.`);
+      process.exit(1);
+    }
+  } else {
+    cfg.branch = git.detectDefaultBranch(cwd);
+    if (!cfg.branch) {
+      console.error('Error: this repository has no commits to analyze.');
+      process.exit(1);
+    }
+    console.log(`Branch not specified — using '${cfg.branch}'.`);
   }
   if (cfg.extensions.length === 0) {
     console.error('Error: no file extensions configured (see --ext).');
     process.exit(1);
   }
 
-  console.log(
-    `Analyzing: branch=${cfg.branch}, dir=${cfg.dir}/, ext=${cfg.extensions.join(', ')}`
-  );
+  console.log(`Analyzing: branch=${cfg.branch}, dir=${cfg.dir}/, ext=${cfg.extensions.join(', ')}`);
 
   // --- 1. Load cache ---
   const cache = cacheStore.load(cwd);
@@ -138,7 +146,7 @@ async function main() {
   console.log(
     `Done: ${result.analyzedCount} newly analyzed, ` +
       `${result.totalCount - result.analyzedCount} reused from cache ` +
-      `(${result.totalCount} commits total)`
+      `(${result.totalCount} commits total)`,
   );
 
   if (result.totalCount === 0) {
@@ -165,7 +173,11 @@ async function main() {
   console.log('\nPress Ctrl+C to stop.');
 }
 
-main().catch((err) => {
-  console.error('\nUnexpected error:', err.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error(`\nError: ${err.message}`);
+    process.exit(1);
+  });
+}
+
+module.exports = { parseArgs, normalizeExtensions, resolveConfig };

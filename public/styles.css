@@ -8,7 +8,7 @@
   --band-a: rgba(255, 255, 255, 0);
   --band-b: rgba(255, 255, 255, 0.04);
 }
-:root[data-theme="light"] {
+:root[data-theme='light'] {
   --bg: #ffffff;
   --panel: #f5f6fa;
   --border: #d4d7e0;
@@ -23,8 +23,7 @@
 }
 body {
   margin: 0;
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
   height: 100vh;
@@ -71,7 +70,7 @@ header .meta {
   margin-left: auto;
   color: var(--muted);
 }
-.bands-toggle[aria-pressed="true"] {
+.bands-toggle[aria-pressed='true'] {
   color: var(--text);
   background: var(--panel);
 }
@@ -81,10 +80,10 @@ header .meta {
 .theme-toggle .icon-moon {
   display: none;
 }
-:root[data-theme="light"] .theme-toggle .icon-sun {
+:root[data-theme='light'] .theme-toggle .icon-sun {
   display: none;
 }
-:root[data-theme="light"] .theme-toggle .icon-moon {
+:root[data-theme='light'] .theme-toggle .icon-moon {
   display: inline-block;
 }
 main {
@@ -160,10 +159,31 @@ main {
   align-items: center;
   gap: 10px;
 }
-.field .value.author .avatar {
-  border-radius: 50%;
+.avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  width: var(--avatar-size, 32px);
+  height: var(--avatar-size, 32px);
+  border-radius: 50%;
+  overflow: hidden;
   background: var(--border);
+  color: var(--muted);
+  font-size: calc(var(--avatar-size, 32px) * 0.4);
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+.avatar::before {
+  content: attr(data-initials);
+}
+.avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .field .value.author .email {
   font-size: 11px;
