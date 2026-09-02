@@ -1,25 +1,22 @@
 // Color palette assigned to extensions in order.
 const PALETTE = [
-  "#f7c948",
-  "#56b6c2",
-  "#c678dd",
-  "#98c379",
-  "#e06c75",
-  "#61afef",
-  "#d19a66",
-  "#56cc8a",
+  '#f7c948',
+  '#56b6c2',
+  '#c678dd',
+  '#98c379',
+  '#e06c75',
+  '#61afef',
+  '#d19a66',
+  '#56cc8a',
 ];
 
-const THEME_STORAGE_KEY = "glv-theme";
-const BANDS_STORAGE_KEY = "glv-bands";
-const initialTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark";
-document.documentElement.setAttribute("data-theme", initialTheme);
-let bandsEnabled = localStorage.getItem(BANDS_STORAGE_KEY) !== "off";
+const THEME_STORAGE_KEY = 'glv-theme';
+const BANDS_STORAGE_KEY = 'glv-bands';
+const initialTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
+document.documentElement.setAttribute('data-theme', initialTheme);
+let bandsEnabled = localStorage.getItem(BANDS_STORAGE_KEY) !== 'off';
 
-let chart = echarts.init(
-  document.getElementById("chart"),
-  initialTheme === "dark" ? "dark" : null,
-);
+let chart = echarts.init(document.getElementById('chart'), initialTheme === 'dark' ? 'dark' : null);
 let dataset = [];
 let extensions = [];
 let selectedIndex = -1;
@@ -29,18 +26,18 @@ function selectCommit(idx) {
   selectedIndex = idx;
   const prev = idx > 0 ? dataset[idx - 1] : null;
   renderDetail(dataset[idx], prev);
-  chart.dispatchAction({ type: "showTip", seriesIndex: 0, dataIndex: idx });
+  chart.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: idx });
 }
 
 function themeVars() {
   const cs = getComputedStyle(document.documentElement);
   return {
-    text: cs.getPropertyValue("--text").trim(),
-    muted: cs.getPropertyValue("--muted").trim(),
-    border: cs.getPropertyValue("--border").trim(),
-    split: cs.getPropertyValue("--split").trim(),
-    bandA: cs.getPropertyValue("--band-a").trim(),
-    bandB: cs.getPropertyValue("--band-b").trim(),
+    text: cs.getPropertyValue('--text').trim(),
+    muted: cs.getPropertyValue('--muted').trim(),
+    border: cs.getPropertyValue('--border').trim(),
+    split: cs.getPropertyValue('--split').trim(),
+    bandA: cs.getPropertyValue('--band-a').trim(),
+    bandB: cs.getPropertyValue('--band-b').trim(),
   };
 }
 
@@ -48,9 +45,9 @@ function getMonthBands(ds) {
   if (!ds.length) return [];
   const bands = [];
   let startIdx = 0;
-  let current = (ds[0].date || "").slice(0, 7);
+  let current = (ds[0].date || '').slice(0, 7);
   for (let i = 1; i < ds.length; i++) {
-    const m = (ds[i].date || "").slice(0, 7);
+    const m = (ds[i].date || '').slice(0, 7);
     if (m !== current) {
       bands.push({ start: startIdx, end: i - 1, month: current });
       startIdx = i;
@@ -70,32 +67,31 @@ function escapeHtml(s) {
     /[&<>"']/g,
     (c) =>
       ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
       })[c],
   );
 }
 
 function fmtDelta(n) {
-  if (n === 0) return "±0";
-  const sign = n > 0 ? "+" : "−";
+  if (n === 0) return '±0';
+  const sign = n > 0 ? '+' : '−';
   return `${sign}${Math.abs(n).toLocaleString()}`;
 }
 
 function deltaClass(n) {
-  if (n > 0) return "up";
-  if (n < 0) return "down";
-  return "zero";
+  if (n > 0) return 'up';
+  if (n < 0) return 'down';
+  return 'zero';
 }
 
 function renderDetail(d, prev) {
-  const detail = document.getElementById("detail");
+  const detail = document.getElementById('detail');
   if (!d) {
-    detail.innerHTML =
-      '<p class="empty">Click a commit point on the chart to see its details.</p>';
+    detail.innerHTML = '<p class="empty">Click a commit point on the chart to see its details.</p>';
     return;
   }
   const date = new Date(d.date);
@@ -103,7 +99,7 @@ function renderDetail(d, prev) {
   const counts = extensions
     .map((ext, i) => {
       const n = (d.lines && d.lines[ext]) || 0;
-      let deltaHtml = "";
+      let deltaHtml = '';
       if (prev) {
         const p = (prev.lines && prev.lines[ext]) || 0;
         const dt = n - p;
@@ -111,7 +107,7 @@ function renderDetail(d, prev) {
       }
       return `<div class="c" style="color:${colorFor(i)}">${n.toLocaleString()}<span class="lbl">${ext.toUpperCase()}</span>${deltaHtml}</div>`;
     })
-    .join("");
+    .join('');
   detail.innerHTML = `
         <div class="field">
           <div class="label">Commit hash</div>
@@ -132,10 +128,10 @@ function renderDetail(d, prev) {
         <div class="field">
           <div class="label">Author</div>
           <div class="value author">
-            <img class="avatar" src="${avatarUrl(d.gravatar, 64)}" width="32" height="32" alt="" />
+            ${avatarHtml(d, 32)}
             <div>
               <div>${escapeHtml(d.author)}</div>
-              <div class="email">${escapeHtml(d.email || "")}</div>
+              <div class="email">${escapeHtml(d.email || '')}</div>
             </div>
           </div>
         </div>
@@ -150,11 +146,24 @@ function renderDetail(d, prev) {
 }
 
 function shortDate(iso) {
-  return iso ? String(iso).slice(0, 10) : "";
+  return iso ? String(iso).slice(0, 10) : '';
 }
 
-function avatarUrl(hash, size) {
-  return `https://www.gravatar.com/avatar/${hash || ""}?d=identicon&s=${size}`;
+// Gravatar is a network call, so the avatar is layered over locally rendered
+// initials: offline the image simply drops out and the initials remain.
+function initials(name) {
+  const parts = String(name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!parts.length) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function avatarHtml(d, size) {
+  const url = `https://www.gravatar.com/avatar/${d.gravatar || ''}?d=identicon&s=${size * 2}`;
+  return `<span class="avatar" style="--avatar-size:${size}px" data-initials="${escapeHtml(initials(d.author))}"><img src="${url}" alt="" onerror="this.remove()" /></span>`;
 }
 
 function buildOption() {
@@ -162,7 +171,7 @@ function buildOption() {
   const x = dataset.map((d) => shortDate(d.date));
   const series = extensions.map((ext, i) => ({
     name: ext.toUpperCase(),
-    type: "line",
+    type: 'line',
     data: dataset.map((d) => (d.lines && d.lines[ext]) || 0),
     showSymbol: true,
     symbolSize: 6,
@@ -174,8 +183,8 @@ function buildOption() {
   const bands = bandsEnabled ? getMonthBands(dataset) : [];
   if (bands.length) {
     series.push({
-      name: "__month_bands__",
-      type: "line",
+      name: '__month_bands__',
+      type: 'line',
       data: [],
       silent: true,
       tooltip: { show: false },
@@ -194,9 +203,9 @@ function buildOption() {
   }
 
   return {
-    backgroundColor: "transparent",
+    backgroundColor: 'transparent',
     tooltip: {
-      trigger: "axis",
+      trigger: 'axis',
       formatter: (params) => {
         const idx = params[0].dataIndex;
         const d = dataset[idx];
@@ -207,12 +216,12 @@ function buildOption() {
             const n = (d.lines && d.lines[ext]) || 0;
             return `<span class="dot" style="background:${colorFor(i)}"></span>${ext.toUpperCase()}: <b>${n.toLocaleString()}</b>`;
           })
-          .join("<br/>");
+          .join('<br/>');
         return `
               <div style="font-family:monospace">${d.shortHash}</div>
               <div style="max-width:260px;white-space:normal;margin:4px 0">${escapeHtml(d.message)}</div>
               <div style="color:var(--muted);font-size:11px;display:flex;align-items:center;gap:6px">
-                <img src="${avatarUrl(d.gravatar, 24)}" width="16" height="16" style="border-radius:50%" alt="" />
+                ${avatarHtml(d, 16)}
                 ${escapeHtml(d.author)} · ${dateStr}
               </div>
               <div style="margin-top:4px">${rows}</div>`;
@@ -225,21 +234,21 @@ function buildOption() {
     },
     grid: { left: 60, right: 30, top: 50, bottom: 80 },
     xAxis: {
-      type: "category",
+      type: 'category',
       data: x,
       axisLabel: { color: t.muted, hideOverlap: true },
       axisLine: { lineStyle: { color: t.border } },
     },
     yAxis: {
-      type: "value",
-      name: "lines",
+      type: 'value',
+      name: 'lines',
       nameTextStyle: { color: t.muted },
       axisLabel: { color: t.muted },
       splitLine: { lineStyle: { color: t.split } },
     },
     dataZoom: [
-      { type: "inside", start: 0, end: 100 },
-      { type: "slider", start: 0, end: 100, bottom: 20, height: 22 },
+      { type: 'inside', start: 0, end: 100 },
+      { type: 'slider', start: 0, end: 100, bottom: 20, height: 22 },
     ],
     series,
   };
@@ -248,75 +257,72 @@ function buildOption() {
 function handleChartClick(e) {
   if (!dataset.length) return;
   const point = [e.offsetX, e.offsetY];
-  if (!chart.containPixel("grid", point)) return;
+  if (!chart.containPixel('grid', point)) return;
   const xVal = chart.convertFromPixel({ seriesIndex: 0 }, point)[0];
   if (xVal == null || Number.isNaN(xVal)) return;
   const idx = Math.max(0, Math.min(dataset.length - 1, Math.round(xVal)));
   selectCommit(idx);
 }
-chart.getZr().on("click", handleChartClick);
+chart.getZr().on('click', handleChartClick);
 
-window.addEventListener("keydown", (e) => {
-  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-  const tag = (e.target.tagName || "").toLowerCase();
-  if (tag === "input" || tag === "textarea" || e.target.isContentEditable) return;
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
   if (!dataset.length) return;
   e.preventDefault();
   const base = selectedIndex < 0 ? dataset.length : selectedIndex;
-  const next = e.key === "ArrowLeft" ? base - 1 : base + 1;
+  const next = e.key === 'ArrowLeft' ? base - 1 : base + 1;
   if (next < 0 || next >= dataset.length) return;
   selectCommit(next);
 });
 
 function setTheme(t) {
-  document.documentElement.setAttribute("data-theme", t);
+  document.documentElement.setAttribute('data-theme', t);
   localStorage.setItem(THEME_STORAGE_KEY, t);
   chart.dispose();
-  chart = echarts.init(
-    document.getElementById("chart"),
-    t === "dark" ? "dark" : null,
-  );
-  chart.getZr().on("click", handleChartClick);
+  chart = echarts.init(document.getElementById('chart'), t === 'dark' ? 'dark' : null);
+  chart.getZr().on('click', handleChartClick);
   if (dataset.length) chart.setOption(buildOption());
 }
 
-document.getElementById("theme-toggle").addEventListener("click", () => {
-  const current = document.documentElement.getAttribute("data-theme");
-  setTheme(current === "dark" ? "light" : "dark");
+document.getElementById('theme-toggle').addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme');
+  setTheme(current === 'dark' ? 'light' : 'dark');
 });
 
-const bandsBtn = document.getElementById("bands-toggle");
-bandsBtn.setAttribute("aria-pressed", String(bandsEnabled));
-bandsBtn.addEventListener("click", () => {
+const bandsBtn = document.getElementById('bands-toggle');
+bandsBtn.setAttribute('aria-pressed', String(bandsEnabled));
+bandsBtn.addEventListener('click', () => {
   bandsEnabled = !bandsEnabled;
-  localStorage.setItem(BANDS_STORAGE_KEY, bandsEnabled ? "on" : "off");
-  bandsBtn.setAttribute("aria-pressed", String(bandsEnabled));
-  if (dataset.length) chart.setOption(buildOption(), { replaceMerge: ["series"] });
+  localStorage.setItem(BANDS_STORAGE_KEY, bandsEnabled ? 'on' : 'off');
+  bandsBtn.setAttribute('aria-pressed', String(bandsEnabled));
+  if (dataset.length) chart.setOption(buildOption(), { replaceMerge: ['series'] });
 });
 
-document.getElementById("detail").addEventListener("click", (e) => {
-  const btn = e.target.closest(".copy-btn");
+document.getElementById('detail').addEventListener('click', (e) => {
+  const btn = e.target.closest('.copy-btn');
   if (!btn) return;
   const hash = btn.dataset.hash;
   navigator.clipboard.writeText(hash).then(() => {
-    btn.classList.add("copied");
-    setTimeout(() => btn.classList.remove("copied"), 1200);
+    btn.classList.add('copied');
+    setTimeout(() => btn.classList.remove('copied'), 1200);
   });
 });
-window.addEventListener("resize", () => chart.resize());
+window.addEventListener('resize', () => chart.resize());
 
-fetch("/data")
+fetch('/data')
   .then((r) => r.json())
   .then((payload) => {
     dataset = payload.data || [];
     const m = payload.meta || {};
     extensions = m.extensions || [];
-    document.getElementById("meta").textContent =
-      `branch: ${m.branch}  ·  dir: ${m.dir}/  ·  ext: ${extensions.join(", ")}  ·  commits: ${m.commits}`;
+    document.getElementById('meta').textContent =
+      `branch: ${m.branch}  ·  dir: ${m.dir}/  ·  ext: ${extensions.join(', ')}  ·  commits: ${m.commits}`;
     chart.setOption(buildOption());
     if (dataset.length) selectCommit(dataset.length - 1);
   })
   .catch((err) => {
-    document.getElementById("detail").innerHTML =
+    document.getElementById('detail').innerHTML =
       `<p class="empty">Failed to load data: ${escapeHtml(err.message)}</p>`;
   });
